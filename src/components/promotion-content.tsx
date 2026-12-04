@@ -9,6 +9,27 @@ export default function PromotionContent({
   promotionId,
 }: PromotionContentProps) {
   // Render content dựa vào promotion ID
+  if (promotionId === "8") {
+    return (
+      <div className="space-y-6">
+        <h2 className="text-2xl font-bold text-foreground">Càng lâu — giảm càng sâu</h2>
+        <Image
+          src="/images/uu-dai-cuoi-nam-thang-12.jpg"
+          alt="Poster ưu đãi cuối năm tháng 12 tại Jozo"
+          width={906}
+          height={1280}
+          className="mx-auto h-auto w-full max-w-2xl rounded-xl"
+        />
+        <ul className="list-disc space-y-2 pl-5 text-primary/80">
+          <li>Áp dụng từ 3/12 đến 31/12, thứ 2 đến thứ 6, tất cả khung giờ.</li>
+          <li>Từ 2 tiếng: giảm 10% trên giờ sử dụng.</li>
+          <li>Từ 3 tiếng: giảm 20% trên giờ sử dụng.</li>
+          <li>Không áp dụng đồng thời cùng các chương trình khuyến mãi khác.</li>
+        </ul>
+      </div>
+    );
+  }
+
   if (promotionId === "7") {
     return (
       <div className="space-y-6">

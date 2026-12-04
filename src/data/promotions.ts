@@ -2,6 +2,15 @@ import { Promotion } from "@/types/promotion";
 
 export const promotions: Promotion[] = [
   {
+    id: "8",
+    slug: "uu-dai-cuoi-nam-thang-12",
+    title: "Ưu đãi cuối năm tháng 12 — Càng lâu, giảm càng sâu",
+    shortDescription:
+      "Từ 3/12 đến 31/12, thứ 2–thứ 6, tất cả khung giờ: từ 2 tiếng giảm 10%, từ 3 tiếng giảm 20% trên giờ sử dụng. Không áp dụng đồng thời với khuyến mãi khác.",
+    image: "/images/uu-dai-cuoi-nam-thang-12.jpg",
+    postedAt: "2026-12-02T00:00:00+07:00",
+  },
+  {
     id: "7",
     slug: "dang-ky-thanh-vien",
     title: "Đăng ký thành viên Jozo — Giảm ngay 10%",

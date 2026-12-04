@@ -15,6 +15,12 @@ type Banner = {
 
 const banners: Banner[] = [
   {
+    image: "/images/uu-dai-cuoi-nam-thang-12.jpg",
+    alt: "Ưu đãi cuối năm tháng 12: từ 2 tiếng giảm 10%, từ 3 tiếng giảm 20%",
+    href: "/promotions/uu-dai-cuoi-nam-thang-12",
+    sizes: "(min-width: 1024px) 460px, (min-width: 640px) 40vw, 45vw",
+  },
+  {
     image: "/images/member-poster-final.webp",
     alt: "Đăng ký thành viên Jozo — Giảm ngay 10% từ 10/7/2026",
     href: "/membership",
