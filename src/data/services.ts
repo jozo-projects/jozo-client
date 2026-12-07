@@ -29,7 +29,7 @@ export const jozoServices: JozoService[] = [
     title: "Music Box",
     tagline: "Box riêng tư — chỉ có nhóm mình",
     summary:
-      "Box riêng tư chỉ có nhóm mình. S-Box 1–5 người, L-Box 6–8 người với 4 mic sẵn. Theo dõi thời gian sử dụng, order đồ ăn trên tablet, chương trình thành viên. Giá all-in-one — không thuế, không phí dịch vụ phát sinh.",
+      "Box riêng tư để hát, chơi game, xem Netflix và chơi Board Game cùng bạn bè. S-Box 1–5 người, L-Box 6–8 người với 4 mic sẵn. Theo dõi thời gian sử dụng, order đồ ăn trên tablet, chương trình thành viên. Giá all-in-one — không thuế, không phí dịch vụ phát sinh.",
     highlights: [
       "Box riêng tư · S-Box 1–5 · L-Box 6–8 người",
       "Theo dõi thời gian sử dụng ngay trong phòng",
@@ -73,11 +73,11 @@ export const jozoServices: JozoService[] = [
     title: "Nintendo Switch",
     tagline: "Khu Dorm — chơi game chung",
     summary:
-      "Khu chơi Nintendo Switch chung, không phải phòng kín. Mang theo bạn bè, chọn game và chơi thoải mái. Phù hợp nhóm 2–4 người, tính giờ theo bảng giá Dorm.",
+      "Khu chơi Nintendo Switch chung, không phải phòng kín, với đến 40 game cho 1–4 người chơi. Chọn trò yêu thích và chơi cùng bạn bè, tính giờ theo bảng giá Dorm.",
     highlights: [
       "Khu chung, không phải phòng riêng",
-      "Nintendo Switch sẵn tại quán",
-      "Phù hợp nhóm 2–4 người",
+      "Đến 40 game Nintendo Switch",
+      "Game dành cho 1–4 người chơi",
       "Tính giờ theo bảng giá Dorm",
     ],
     bookingLabel: "Đặt Dorm",
@@ -89,9 +89,9 @@ export const jozoServices: JozoService[] = [
     title: "Board Game",
     tagline: "Ngồi chơi tại quán — không cần mang theo",
     summary:
-      "Board game có sẵn tại JOZO: Uno, Ma Sói và nhiều tựa khác tùy đợt. Gọi đồ uống, ngồi chơi cùng bạn bè. Không cần đặt trước — ghé quán là chơi được.",
+      "JOZO có 20 trò Board Game khác nhau, dành cho 2–10 người chơi. Có thể chơi trong Music Box, kết hợp đồ ăn và nước uống cùng bạn bè.",
     highlights: [
-      "Uno, Ma Sói và nhiều tựa khác",
+      "20 trò chơi khác nhau · 2–10 người chơi",
       "Có sẵn tại quán, không cần mang theo",
       "Không cần đặt trước",
       "Kết hợp snack & nước uống tại chỗ",

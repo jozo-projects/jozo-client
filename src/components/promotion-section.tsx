@@ -14,7 +14,7 @@ export default function PromotionSection({
   if (!promotions.length) return null;
 
   return (
-    <section className="glass-surface mb-10 rounded-2xl p-5 sm:mb-16 sm:p-6 md:p-8">
+    <section className="glass-surface rounded-2xl p-5 sm:p-6 md:p-8">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-6">
         <div>
           <Typography

@@ -40,10 +40,10 @@ export default function MenuItems({
 
   return (
     <ul
-      className={`text-primary ${
+      className={`${
         mobile
           ? "mt-0 flex flex-col gap-1 bg-transparent"
-          : "mt-4 flex flex-col bg-transparent md:mt-0 md:flex-row md:space-x-6 md:bg-transparent"
+          : "flex items-center gap-1"
       }`}
     >
       {visibleItems.map((item) => {
@@ -55,7 +55,7 @@ export default function MenuItems({
             className={`${
               mobile
                 ? "py-0"
-                : "border-b border-primary/15 py-4 md:border-none md:py-0"
+                : ""
             }`}
           >
             <Link
@@ -67,8 +67,8 @@ export default function MenuItems({
                         ? "bg-primary/10 text-brand-hover shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.35)]"
                         : "text-primary/90 hover:bg-primary/5 hover:text-brand-hover"
                     }`
-                  : `px-4 py-2 text-primary hover:text-brand-hover hover:underline md:px-0 ${
-                      isActive ? "text-brand-hover" : ""
+                  : `inline-flex min-h-11 items-center rounded-full px-3 text-[13px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                      isActive ? "bg-white/10 text-white" : "text-[#e8d8d8] hover:bg-white/5 hover:text-white"
                     }`
               }`}
               onClick={onClick}

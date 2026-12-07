@@ -140,10 +140,10 @@ export default function UserMenu({
         aria-expanded={open}
         aria-haspopup="menu"
         className={cn(
-          "glass-control flex max-w-[180px] items-center gap-2 rounded-full",
-          "px-2.5 py-1.5 text-sm text-primary",
-          "transition hover:border-primary/40 hover:bg-primary/5",
-          open && "border-primary/45 bg-primary/10",
+          "flex max-w-[160px] items-center gap-2 rounded-full border border-white/20",
+          "px-2.5 py-1.5 text-sm text-white",
+          "transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
+          open && "bg-white/10",
         )}
       >
         {avatarUrl ? (
@@ -165,7 +165,7 @@ export default function UserMenu({
           viewBox="0 0 20 20"
           fill="currentColor"
           className={cn(
-            "h-4 w-4 shrink-0 text-primary/70 transition-transform",
+            "h-4 w-4 shrink-0 text-white/70 transition-transform",
             open && "rotate-180",
           )}
           aria-hidden

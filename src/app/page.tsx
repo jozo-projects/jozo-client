@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import TestimonialCarousel from "@/components/carousel";
+import { HomeHero, HomeStory } from "@/components/home-experience";
 import HomeRoomSection from "@/components/home-room-section";
 import PromotionSection from "@/components/promotion-section";
 import FloatingContactButtons from "@/components/floating-contact-buttons";
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
 
 function RoomSectionSkeleton() {
   return (
-    <section className="mb-10 animate-pulse rounded-2xl border border-border bg-gradient-to-b from-card to-muted/60 p-5 shadow-sm sm:mb-16 sm:p-6 md:p-8">
+    <section className="animate-pulse py-8 sm:py-12" aria-label="Đang tải các loại phòng">
       <div className="max-w-6xl mx-auto grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
         {[1, 2, 3].map((i) => (
           <div key={i} className="rounded-lg bg-muted/80 aspect-[4/3]" />
@@ -60,11 +60,12 @@ export default function Home() {
   return (
     <>
       <div className="w-full">
-        <TestimonialCarousel />
+        <HomeHero />
         <Suspense fallback={<RoomSectionSkeleton />}>
           <HomeRoomSection />
         </Suspense>
-        <PromotionSection promotions={promotions} />
+        <HomeStory />
+        {promotions.length > 0 && <div className="py-10 sm:py-14"><PromotionSection promotions={promotions} /></div>}
       </div>
       <FloatingContactButtons />
     </>

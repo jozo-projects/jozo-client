@@ -29,16 +29,20 @@ export default function MobileMenu({
   }, [pathname]);
 
   useEffect(() => {
-    if (!menuOpen) {
-      document.body.style.overflow = "";
-      return;
-    }
-
+    if (!menuOpen) return;
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
     };
   }, [menuOpen]);
+
+  useEffect(() => {
+    const breakpoint = window.matchMedia("(min-width: 1280px)");
+    const closeOnDesktop = () => { if (breakpoint.matches) setMenuOpen(false); };
+    breakpoint.addEventListener("change", closeOnDesktop);
+    return () => breakpoint.removeEventListener("change", closeOnDesktop);
+  }, []);
 
   useEffect(() => {
     const handleEsc = (event: KeyboardEvent) => {
@@ -56,15 +60,16 @@ export default function MobileMenu({
   const displayName = getDisplayName(currentUser) || "Thành viên";
 
   return (
-    <div className="flex sm:hidden">
+    <div className="flex xl:hidden">
       <button
         onClick={() => setMenuOpen(!menuOpen)}
-        className={`glass-control group relative inline-flex h-11 w-11 items-center justify-center rounded-xl text-primary transition-all duration-300 ${
-          menuOpen ? "border-primary/50 bg-primary/10" : "hover:bg-primary/5"
+        type="button"
+        className={`group relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+          menuOpen ? "bg-white/10" : "hover:bg-white/10"
         }`}
-        aria-label="Toggle Menu"
+        aria-label={menuOpen ? "Đóng menu" : "Mở menu"}
         aria-expanded={menuOpen}
-        aria-controls="mobile-drawer-menu"
+        aria-controls={menuOpen ? "mobile-drawer-menu" : undefined}
       >
         {menuOpen ? (
           <svg
@@ -98,12 +103,12 @@ export default function MobileMenu({
           </svg>
         )}
       </button>
-      {mounted &&
+      {mounted && menuOpen &&
         createPortal(
           <>
             <button
               type="button"
-              aria-label="Close Menu Overlay"
+              aria-label="Đóng menu"
               onClick={() => setMenuOpen(false)}
               className={`fixed inset-0 z-[10000] bg-black/45 backdrop-blur-[2px] transition-opacity duration-300 ${
                 menuOpen
@@ -130,7 +135,7 @@ export default function MobileMenu({
                     <button
                       type="button"
                       onClick={() => setMenuOpen(false)}
-                      aria-label="Close Menu"
+                      aria-label="Đóng menu"
                       className="glass-control inline-flex h-9 w-9 items-center justify-center rounded-lg text-primary/80 transition hover:text-primary"
                     >
                       <svg
@@ -178,11 +183,7 @@ export default function MobileMenu({
                   />
                 </div>
 
-                <div className="border-t border-primary/10 px-5 py-4">
-                  <p className="text-xs text-primary/60">
-                    Chọn một mục để điều hướng nhanh.
-                  </p>
-                </div>
+
               </div>
             </div>
           </>,
