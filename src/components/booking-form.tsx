@@ -888,7 +888,7 @@ export default function BookingForm({
 
         {/* Booking Information */}
         <div className="mb-6">
-          <h2 className="section-title mb-4">Thông tin đặt box</h2>
+          <h2 className="section-title mb-4">Thông tin đặt</h2>
 
           <div className="space-y-4">
             {/* Date Selection */}
