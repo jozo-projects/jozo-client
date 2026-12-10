@@ -31,6 +31,7 @@ export default async function HomeRoomSection() {
         medium: 1,
         large: 2,
         dorm: 3,
+        board_game: 4,
       };
       return (typeOrder[a.type] ?? 99) - (typeOrder[b.type] ?? 99);
     });

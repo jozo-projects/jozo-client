@@ -1,4 +1,4 @@
-export type RoomType = "Small" | "Medium" | "Large" | "Dorm";
+export type RoomType = "Small" | "Medium" | "Large" | "Dorm" | "board_game";
 
 export type QueueSong = {
   video_id: string;
@@ -37,9 +37,9 @@ export type BookingResponse = {
 export type BookingRequest = {
   customerName: string;
   customerPhone: string;
-  roomType: "Small" | "Medium" | "Large" | "Dorm";
+  roomType: "Small" | "Medium" | "Large" | "Dorm" | "board_game";
   startTime: string; // ISO string với timezone +07:00
   endTime: string; // ISO string với timezone +07:00
-  activityType: "nintendo-switch" | "music-box" | "music-box-and-nintendo-switch";
+  activityType: "nintendo-switch" | "music-box" | "music-box-and-nintendo-switch" | "board-game";
   note?: string;
 };

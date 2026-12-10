@@ -19,6 +19,6 @@ export type TimeSlot = {
 };
 
 export type RoomPrice = {
-  room_type: "small" | "medium" | "large" | "dorm";
+  room_type: "small" | "medium" | "large" | "dorm" | "board_game";
   price: number;
 };

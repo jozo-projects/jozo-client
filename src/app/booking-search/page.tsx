@@ -20,6 +20,10 @@ function getRoomName(roomType?: string | null): string {
     return "S-Box (1-5 người)";
   }
 
+  if (normalizedRoomType === "board_game") {
+    return "Board Game";
+  }
+
   if (normalizedRoomType === "dorm") {
     return "Dorm";
   }

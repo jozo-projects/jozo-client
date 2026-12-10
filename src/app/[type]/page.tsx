@@ -4,8 +4,10 @@ import RoomImageGallery from "@/components/room-image-gallery";
 import { notFound, redirect } from "next/navigation";
 import { Metadata } from "next";
 import { Price } from "@/types/price";
+import { getCurrentUser } from "@/lib/auth-server";
+import { getBookingCustomer } from "@/lib/booking-customer";
 
-type RoomType = "Small" | "Medium" | "Large" | "Dorm";
+type RoomType = "Small" | "Medium" | "Large" | "Dorm" | "board_game";
 
 // Thêm generateStaticParams để chỉ generate các route loại phòng hợp lệ
 export async function generateStaticParams() {
@@ -14,6 +16,7 @@ export async function generateStaticParams() {
     { type: "medium" },
     { type: "large" },
     { type: "dorm" },
+    { type: "board_game" },
   ];
 }
 
@@ -26,6 +29,7 @@ const ROOM_TYPE_MAPPING: Record<string, RoomType> = {
   medium: "Medium",
   large: "Large",
   dorm: "Dorm",
+  board_game: "board_game",
 };
 
 // Room type labels for SEO
@@ -34,6 +38,7 @@ const ROOM_TYPE_LABELS: Record<RoomType, string> = {
   Medium: "S-Box (1-5 người)",
   Large: "L-Box (6-8 người)",
   Dorm: "Dorm Nintendo Switch",
+  board_game: "Board Game",
 };
 
 const ROOM_TYPE_SEO: Record<
@@ -54,6 +59,10 @@ const ROOM_TYPE_SEO: Record<
     description:
       "Đặt L-Box riêng tư tại JOZO Biên Hòa — 6–8 người, 4 mic sẵn. Order trên tablet, theo dõi thời gian. Giá minh bạch — không thuế, không phí dịch vụ.",
     keywords: "music box biên hòa, l-box, box riêng tư, không thuế phí dịch vụ",
+  },
+  board_game: {
+    description: "Đặt khu Board Game tại JOZO Biên Hòa — 20 trò chơi cho 2–10 người chơi. Xem giá và chọn giờ trực tuyến.",
+    keywords: "board game biên hòa, board game jozo, đặt board game",
   },
   Dorm: {
     description:
@@ -119,7 +128,8 @@ export default async function BookingPage({ params }: BookingPageProps) {
     redirect("/medium");
   }
 
-  const prices = await getPrices();
+  const [prices, member] = await Promise.all([getPrices(), getCurrentUser()]);
+  const customer = getBookingCustomer(member);
 
   // Validate room type
   const roomType = ROOM_TYPE_MAPPING[type];
@@ -164,7 +174,7 @@ export default async function BookingPage({ params }: BookingPageProps) {
         </div>
       )}
 
-      <BookingForm roomType={roomType} prices={prices} />
+      <BookingForm key={`${roomType}:${customer?.customerName ?? ""}:${customer?.customerPhone ?? ""}`} roomType={roomType} prices={prices} customer={customer} />
     </div>
   );
 }

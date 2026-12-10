@@ -26,7 +26,9 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
-type RoomType = "Small" | "Medium" | "Large" | "Dorm";
+import type { BookingCustomer } from "@/lib/booking-customer";
+
+type RoomType = BookingRequest["roomType"];
 
 type HolidayItem = {
   date: string;
@@ -62,6 +64,7 @@ const ROOM_TYPE_LABELS: Record<RoomType, string> = {
   Medium: "S-Box (1-5 người)",
   Large: "L-Box (6-8 người)",
   Dorm: "Dorm",
+  board_game: "Board Game",
 };
 
 // Generate time slots function
@@ -92,15 +95,19 @@ const ALL_START_TIMES = generateTimeSlots(9, 23, 30).filter((time) => {
   return hour < 23 || (hour === 23 && minute === 0);
 });
 
-type BookingActivityType = "nintendo-switch" | "music-box" | "music-box-and-nintendo-switch";
+type BookingActivityType = BookingRequest["activityType"];
 
 const ACTIVITY_OPTIONS: { value: BookingActivityType; label: string }[] = [
   { value: "music-box", label: "Music Box" },
   { value: "nintendo-switch", label: "Chơi game Nintendo Switch" },
-  { value: "music-box-and-nintendo-switch", label: "Hát và chơi Nintendo Switch" },
+  {
+    value: "music-box-and-nintendo-switch",
+    label: "Hát và chơi Nintendo Switch",
+  },
 ];
 
 const ACTIVITY_NOTE_PREFIX: Record<BookingActivityType, string> = {
+  "board-game": "Board Game",
   "nintendo-switch": "Nintendo Switch",
   "music-box": "Music Box",
   "music-box-and-nintendo-switch": "Music Box + Nintendo Switch",
@@ -241,6 +248,7 @@ const calculateEstimatedPrice = (
     Medium: ["medium", "small"],
     Large: ["large"],
     Dorm: ["dorm"],
+    board_game: ["board_game"],
   };
   const roomTypeCandidateList = roomTypeCandidates[roomType];
 
@@ -331,12 +339,19 @@ const calculateEstimatedPrice = (
 interface BookingFormProps {
   roomType: RoomType;
   prices: Price[];
+  customer?: BookingCustomer | null;
 }
 
-export default function BookingForm({ roomType, prices }: BookingFormProps) {
+export default function BookingForm({
+  roomType,
+  prices,
+  customer,
+}: BookingFormProps) {
   const router = useRouter();
   const { downloadTicket } = useTicketActions();
   const isDorm = roomType === "Dorm";
+  const isBoardGame = roomType === "board_game";
+  const [editCustomer, setEditCustomer] = useState(false);
 
   // State management
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
@@ -378,12 +393,16 @@ export default function BookingForm({ roomType, prices }: BookingFormProps) {
     reValidateMode: "onChange",
     shouldFocusError: false,
     defaultValues: {
-      customerName: "",
-      customerPhone: "",
+      customerName: customer?.customerName ?? "",
+      customerPhone: customer?.customerPhone ?? "",
       roomType: roomType,
       startTime: "",
       endTime: "",
-      activityType: isDorm ? "nintendo-switch" : "",
+      activityType: isBoardGame
+        ? "board-game"
+        : isDorm
+          ? "nintendo-switch"
+          : "",
       note: "",
     },
   });
@@ -445,17 +464,41 @@ export default function BookingForm({ roomType, prices }: BookingFormProps) {
   useEffect(() => {
     let active = true;
     setGameEnabled(null);
-    if (!selectedDate || !selectedStartTime || !endTime) return () => { active = false; };
+    if (!selectedDate || !selectedStartTime || !endTime)
+      return () => {
+        active = false;
+      };
     const refresh = () => {
-      const params = new URLSearchParams({ startTime: createISOString(selectedDate, selectedStartTime), endTime: createISOString(selectedDate, endTime) });
-      fetch(`${createApiEndpoint("/bookings/game-config")}?${params}`, { cache: "no-store" })
-        .then(async (res) => { if (!res.ok) throw new Error("Config unavailable"); return res.json(); })
-        .then((data) => { if (active) setGameEnabled(typeof data.enabled === "boolean" && typeof data.onlineEnabled === "boolean" ? data.enabled && data.onlineEnabled : null); })
-        .catch(() => { if (active) setGameEnabled(null); });
+      const params = new URLSearchParams({
+        startTime: createISOString(selectedDate, selectedStartTime),
+        endTime: createISOString(selectedDate, endTime),
+      });
+      fetch(`${createApiEndpoint("/bookings/game-config")}?${params}`, {
+        cache: "no-store",
+      })
+        .then(async (res) => {
+          if (!res.ok) throw new Error("Config unavailable");
+          return res.json();
+        })
+        .then((data) => {
+          if (active)
+            setGameEnabled(
+              typeof data.enabled === "boolean" &&
+                typeof data.onlineEnabled === "boolean"
+                ? data.enabled && data.onlineEnabled
+                : null,
+            );
+        })
+        .catch(() => {
+          if (active) setGameEnabled(null);
+        });
     };
     refresh();
     window.addEventListener("focus", refresh);
-    return () => { active = false; window.removeEventListener("focus", refresh); };
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refresh);
+    };
   }, [selectedDate, selectedStartTime, endTime]);
 
   useEffect(() => {
@@ -477,10 +520,10 @@ export default function BookingForm({ roomType, prices }: BookingFormProps) {
   }, [roomType, setValue]);
 
   useEffect(() => {
-    if (isDorm) {
-      setValue("activityType", "nintendo-switch");
+    if (isDorm || isBoardGame) {
+      setValue("activityType", isBoardGame ? "board-game" : "nintendo-switch");
     }
-  }, [isDorm, setValue]);
+  }, [isDorm, isBoardGame, setValue]);
 
   useEffect(() => {
     if (!selectedDate || !isClient || !selectedStartTime) return;
@@ -557,7 +600,8 @@ export default function BookingForm({ roomType, prices }: BookingFormProps) {
           roomType: data.roomType,
           startTime: startTimeISO,
           endTime: endTimeISO,
-          activityType: data.roomType === "Dorm" ? "nintendo-switch" : data.activityType,
+          activityType:
+            data.roomType === "Dorm" ? "nintendo-switch" : data.activityType,
           note: buildBookingNote(data.activityType, data.note),
         };
 
@@ -574,7 +618,15 @@ export default function BookingForm({ roomType, prices }: BookingFormProps) {
           // Hiển thị modal xác nhận
           const bookingId = result.booking?._id || "";
           // A storage failure must not turn a successful booking into a failure.
-          try { rememberBookingProof(window.sessionStorage, bookingId, result.bookingOwnerProof); } catch { /* storage unavailable */ }
+          try {
+            rememberBookingProof(
+              window.sessionStorage,
+              bookingId,
+              result.bookingOwnerProof,
+            );
+          } catch {
+            /* storage unavailable */
+          }
           const bookingCodeFromApi =
             result.booking?.bookingCode || bookingId.slice(0, 6).toUpperCase();
           setBookingId(bookingId);
@@ -718,37 +770,55 @@ export default function BookingForm({ roomType, prices }: BookingFormProps) {
         <div className="hidden md:block" />
       </div>
 
-
       <form onSubmit={handleSubmit(onSubmit)}>
         {/* Customer Information */}
         <div className="mb-6">
-          <h2 className="section-title mb-4">
-            Thông tin khách hàng
-          </h2>
+          <h2 className="section-title mb-4">Thông tin khách hàng</h2>
 
           <div className="space-y-4">
-            <Input
-              label="Họ và tên"
-              {...register("customerName")}
-              placeholder="Nhập họ và tên của bạn"
-              required
-              error={errors.customerName?.message}
-              prefix={<User className="h-4 w-4" />}
-              maxLength={50}
-            />
+            {customer && (
+              <div className="rounded-xl border border-border bg-muted/40 p-3 text-sm text-foreground">
+                {customer.customerName && <p>{customer.customerName}</p>}
+                {customer.customerPhone && <p>{customer.customerPhone}</p>}
+                <button
+                  type="button"
+                  onClick={() => setEditCustomer(!editCustomer)}
+                  className="mt-2 underline underline-offset-4"
+                >
+                  {editCustomer ? "Ẩn chỉnh sửa" : "Chỉnh sửa thông tin"}
+                </button>
+              </div>
+            )}
+            {(!customer?.customerName ||
+              editCustomer ||
+              errors.customerName) && (
+              <Input
+                label="Họ và tên"
+                {...register("customerName")}
+                placeholder="Nhập họ và tên của bạn"
+                required
+                error={errors.customerName?.message}
+                prefix={<User className="h-4 w-4" />}
+                maxLength={50}
+              />
+            )}
 
-            <Input
-              label="Số điện thoại"
-              {...register("customerPhone")}
-              placeholder="Nhập số điện thoại của bạn"
-              type="tel"
-              maxLength={10}
-              required
-              error={errors.customerPhone?.message}
-              prefix={<Phone className="h-4 w-4" />}
-            />
+            {(!customer?.customerPhone ||
+              editCustomer ||
+              errors.customerPhone) && (
+              <Input
+                label="Số điện thoại"
+                {...register("customerPhone")}
+                placeholder="Nhập số điện thoại của bạn"
+                type="tel"
+                maxLength={10}
+                required
+                error={errors.customerPhone?.message}
+                prefix={<Phone className="h-4 w-4" />}
+              />
+            )}
 
-            {!isDorm && (
+            {!isDorm && !isBoardGame && (
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-foreground">
                   Dịch vụ
@@ -782,7 +852,18 @@ export default function BookingForm({ roomType, prices }: BookingFormProps) {
               </div>
             )}
 
-            {(isDorm || (activityType !== "" && activityType !== "music-box")) && selectedDate && selectedStartTime && gameEnabled !== true && <p role="status" className="text-sm text-amber-700">{gameEnabled === false ? "Nintendo chưa khả dụng trong khung giờ này hoặc đang tạm ngưng đặt online. Khách iu vui lòng chọn giờ khác hoặc liên hệ Jozo nhé." : "Chưa kiểm tra được tình trạng đặt Nintendo. Khách iu vui lòng thử lại sau."}</p>}
+            {(isDorm ||
+              activityType === "nintendo-switch" ||
+              activityType === "music-box-and-nintendo-switch") &&
+              selectedDate &&
+              selectedStartTime &&
+              gameEnabled !== true && (
+                <p role="status" className="text-sm text-amber-700">
+                  {gameEnabled === false
+                    ? "Nintendo chưa khả dụng trong khung giờ này hoặc đang tạm ngưng đặt online. Khách iu vui lòng chọn giờ khác hoặc liên hệ Jozo nhé."
+                    : "Chưa kiểm tra được tình trạng đặt Nintendo. Khách iu vui lòng thử lại sau."}
+                </p>
+              )}
             <Input
               label="Ghi chú"
               {...register("note")}
@@ -794,7 +875,7 @@ export default function BookingForm({ roomType, prices }: BookingFormProps) {
                     : "Nhập ghi chú"
               }
               helpText={
-                !isDorm
+                !isDorm && !isBoardGame
                   ? "Muốn chơi Nintendo Switch? Ghi chú để Jozo chuẩn bị máy trước nhé."
                   : activityType === ""
                     ? "VD: Tổ chức sinh nhật, tổ chức tiệc, ..."
@@ -807,9 +888,7 @@ export default function BookingForm({ roomType, prices }: BookingFormProps) {
 
         {/* Booking Information */}
         <div className="mb-6">
-          <h2 className="section-title mb-4">
-            Thông tin đặt box
-          </h2>
+          <h2 className="section-title mb-4">Thông tin đặt box</h2>
 
           <div className="space-y-4">
             {/* Date Selection */}
@@ -945,9 +1024,7 @@ export default function BookingForm({ roomType, prices }: BookingFormProps) {
           selectedDate &&
           !isTetDay1Off(selectedDate) && (
             <div className="mb-6 p-4 bg-primary/6 rounded-md">
-              <h2 className="card-title mb-2">
-                Thông tin đặt box
-              </h2>
+              <h2 className="card-title mb-2">Thông tin đặt</h2>
               <div className="space-y-2">
                 <div className="flex justify-between">
                   <span className="text-primary">Loại box:</span>
@@ -988,18 +1065,21 @@ export default function BookingForm({ roomType, prices }: BookingFormProps) {
                         ? "Đang tải..."
                         : `${estimatedPrice.toLocaleString("vi-VN")}đ`}
                     </span>
-                    {isClient && prices.length > 0 && estimatedPrice > 0 && (
-                      <span className="text-sm text-primary/70 block mt-0.5">
-                        Member mới:{" "}
-                        <span className="font-semibold text-primary">
-                          {Math.round(estimatedPrice * 0.9).toLocaleString(
-                            "vi-VN",
-                          )}
-                          đ
-                        </span>{" "}
-                        (−10%)
-                      </span>
-                    )}
+                    {!customer &&
+                      isClient &&
+                      prices.length > 0 &&
+                      estimatedPrice > 0 && (
+                        <span className="text-sm text-primary/70 block mt-0.5">
+                          Member mới:{" "}
+                          <span className="font-semibold text-primary">
+                            {Math.round(estimatedPrice * 0.9).toLocaleString(
+                              "vi-VN",
+                            )}
+                            đ
+                          </span>{" "}
+                          (−10%)
+                        </span>
+                      )}
                   </div>
                 </div>
               </div>
@@ -1025,7 +1105,6 @@ export default function BookingForm({ roomType, prices }: BookingFormProps) {
             </div>
           )}
 
-
         {isTetDay1Off(selectedDate) ? (
           <div className="mt-6 w-full rounded-xl border border-primary/30 bg-accent/45 py-3 text-center text-sm font-medium text-foreground">
             Jozo nghỉ ngày mùng 1, hẹn khách iu vào ngày mùng 2.
@@ -1035,7 +1114,10 @@ export default function BookingForm({ roomType, prices }: BookingFormProps) {
             type="submit"
             disabled={
               isSubmitting ||
-              ((isDorm || (activityType !== "" && activityType !== "music-box")) && gameEnabled !== true) ||
+              ((isDorm ||
+                activityType === "nintendo-switch" ||
+                activityType === "music-box-and-nintendo-switch") &&
+                gameEnabled !== true) ||
               !isClient ||
               !selectedDate ||
               !selectedStartTime ||
@@ -1055,6 +1137,7 @@ export default function BookingForm({ roomType, prices }: BookingFormProps) {
         bookingDetails={bookingDetails!}
         bookingId={bookingId}
         bookingCode={bookingCode}
+        isBoardGame={isBoardGame}
         onCopyCode={copyBookingCode}
         onDownloadTicket={handleDownloadTicket}
       />

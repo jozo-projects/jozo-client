@@ -12,6 +12,7 @@ const TYPE_BADGE: Record<string, string> = {
   medium: "S-Box",
   large: "L-Box",
   dorm: "Dorm",
+  board_game: "Board Game",
 };
 
 const BADGE_CLASS: Record<string, string> = {
@@ -30,6 +31,7 @@ const CAPACITY_MAPPING: Record<string, string> = {
   medium: "1-5 người · box",
   large: "6-8 người · box",
   dorm: "Nintendo Switch · dorm (Khu chung)",
+  board_game: "20 trò chơi · 2–10 người",
 };
 
 export default function RoomCard({

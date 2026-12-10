@@ -10,6 +10,7 @@ import { getApiUrl } from "@/lib/api-utils";
 
 interface BookingSuccessModalProps {
   isOpen: boolean;
+  isBoardGame?: boolean;
   bookingDetails: {
     name: string;
     phone: string;
@@ -25,6 +26,7 @@ interface BookingSuccessModalProps {
 
 export default function BookingSuccessModal({
   isOpen,
+  isBoardGame = false,
   bookingDetails,
   bookingId,
   bookingCode,
@@ -52,7 +54,7 @@ export default function BookingSuccessModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50">
-      <div className={`relative w-full overflow-y-auto ${showEventPreview
+      <div role="dialog" aria-modal="true" aria-label={showEventPreview ? "Xem trước sự kiện" : undefined} aria-labelledby={showEventPreview ? undefined : "booking-success-title"} className={`relative w-full overflow-y-auto ${showEventPreview
         ? "glass-overlay h-[100dvh] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] sm:mx-4 sm:h-auto sm:max-h-[90dvh] sm:max-w-4xl sm:rounded-2xl sm:p-8"
         : "mx-4 max-h-[90dvh] max-w-md rounded-2xl bg-white p-6 text-slate-900 shadow-2xl sm:p-8"}`}>
         {showEventPreview ? (
@@ -79,18 +81,18 @@ export default function BookingSuccessModal({
           </button>
         </div>
 
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 ring-4 ring-emerald-50">
           <Check className="h-7 w-7 text-emerald-700" />
         </div>
 
-        <h2 className="mb-2 text-center text-xl font-bold tracking-tight text-slate-900">
-          Đặt box thành công!
+        <h2 id="booking-success-title" className="mb-2 text-center text-xl font-bold tracking-tight text-slate-900">
+          {isBoardGame ? "Đặt chỗ thành công!" : "Đặt box thành công!"}
         </h2>
         <p className="mb-6 text-center text-sm text-slate-600">
-          Cảm ơn khách iu đã đặt box. Hẹn gặp khách iu đúng giờ nhé!
+          Cảm ơn khách iu đã đặt chỗ. Hẹn gặp khách iu đúng giờ nhé!
         </p>
 
-        <div className="mb-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
           <div className="flex justify-between items-center mb-2">
             <span className="text-sm font-semibold text-slate-700">Mã đặt box</span>
             <div className="flex items-center">
@@ -149,7 +151,7 @@ export default function BookingSuccessModal({
             <span>Ảnh &amp; nhạc cho sự kiện</span>{" "}
             <span>· Sắp ra mắt</span>
           </div>
-          <Link
+          {!isBoardGame && <Link
             href={`/search-songs/${bookingId}`}
             className="flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 py-3 font-medium text-white transition-colors hover:bg-slate-700"
           >
@@ -157,7 +159,7 @@ export default function BookingSuccessModal({
               <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
             </svg>
             Tìm kiếm & chọn bài
-          </Link>
+          </Link>}
           <Link
             href="/booking-search"
             className="w-full rounded-lg border border-slate-200 py-3 text-center font-medium text-slate-700 transition-colors hover:bg-slate-50"
