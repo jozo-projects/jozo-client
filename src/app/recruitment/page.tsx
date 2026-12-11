@@ -97,8 +97,12 @@ export default function RecruitmentPage() {
           <Section title="Chính sách lương">
             <ul className="body-copy space-y-2">
               <li>
-                <span className="font-medium text-foreground">Lương:</span>{" "}
+                <span className="font-medium text-foreground">Lương chính thức:</span>{" "}
                 24.000 VNĐ/giờ
+              </li>
+              <li>
+                <span className="font-medium text-foreground">Lương thử việc:</span>{" "}
+                20.500 VNĐ/giờ (thời gian thử việc: 2 tuần)
               </li>
             </ul>
           </Section>

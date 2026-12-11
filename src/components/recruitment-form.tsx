@@ -81,7 +81,7 @@ export function RecruitmentForm() {
       currentStatus: "",
       otherStatus: "",
       position: [],
-      workShifts: [],
+      workShifts: ["shift_19_1"],
       note: "",
     },
   });
@@ -159,7 +159,7 @@ export function RecruitmentForm() {
       setValue("currentStatus", "");
       setValue("otherStatus", "");
       setValue("position", []);
-      setValue("workShifts", []);
+      setValue("workShifts", ["shift_19_1"]);
       setValue("note", "");
     } catch (e) {
       toast({
@@ -364,29 +364,42 @@ export function RecruitmentForm() {
 
           <div className="md:col-span-2">
             <Label className="mb-2 block text-foreground">
-              Ca làm có thể nhận <span className="text-red-600">*</span>
+              Ca làm có thể nhận <span className="text-red-600">*</span>{" "}
+              <span className="font-normal text-primary/65">
+                (Hiện tại chỉ còn tuyển ca 3)
+              </span>
             </Label>
             <div className="space-y-2">
-              {workShiftKeys.map((key) => (
-                <div key={key} className="flex items-center gap-2">
-                  <Checkbox
-                    id={`shift-${key}`}
-                    checked={selectedShifts.includes(key)}
-                    onCheckedChange={() =>
-                      toggleInArray("workShifts", key, selectedShifts)
-                    }
-                  />
-                  <Label
-                    htmlFor={`shift-${key}`}
-                    className="cursor-pointer font-normal text-foreground/80"
-                  >
-                    {WORK_SHIFTS[key]}
-                  </Label>
-                </div>
-              ))}
+              {workShiftKeys.map((key) => {
+                const isDisabled =
+                  key === "shift_9_14" || key === "shift_14_19";
+                return (
+                  <div key={key} className="flex items-center gap-2">
+                    <Checkbox
+                      id={`shift-${key}`}
+                      disabled={isDisabled}
+                      checked={selectedShifts.includes(key)}
+                      onCheckedChange={() =>
+                        toggleInArray("workShifts", key, selectedShifts)
+                      }
+                    />
+                    <Label
+                      htmlFor={`shift-${key}`}
+                      className={
+                        isDisabled
+                          ? "cursor-not-allowed font-normal text-foreground/40"
+                          : "cursor-pointer font-normal text-foreground/80"
+                      }
+                    >
+                      {WORK_SHIFTS[key]}
+                    </Label>
+                  </div>
+                );
+              })}
               <div className="flex items-center gap-2">
                 <Checkbox
                   id="shift-all-three"
+                  disabled
                   checked={allWorkShiftsSelected}
                   onCheckedChange={(checked) => {
                     if (checked === true) {
@@ -408,7 +421,7 @@ export function RecruitmentForm() {
                 />
                 <Label
                   htmlFor="shift-all-three"
-                  className="cursor-pointer font-normal text-primary/80"
+                  className="cursor-not-allowed font-normal text-primary/40"
                 >
                   Cả 3 ca
                 </Label>
