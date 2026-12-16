@@ -3,7 +3,7 @@ import { passwordSchema } from "./password.schema";
 
 export const loginSchema = z.object({
   username: z
-    .string({ required_error: "Vui lòng nhập số điện thoại, email hoặc username" })
+    .string({ error: (issue) => issue.input === undefined ? "Vui lòng nhập số điện thoại, email hoặc username" : undefined })
     .min(1, "Vui lòng nhập số điện thoại, email hoặc username")
     .max(100, "Thông tin đăng nhập quá dài"),
   password: passwordSchema,

@@ -9,10 +9,11 @@ import {
 export const registerSchema = z
   .object({
     full_name: z.string().min(2, "Họ tên phải có ít nhất 2 ký tự"),
-    email: z.union([
-      z.string().min(1, "Email không được để trống"),
-      z.string().email("Email không hợp lệ").trim(),
-    ]),
+    email: z
+      .string({ error: "Email không được để trống" })
+      .trim()
+      .min(1, "Email không được để trống")
+      .email("Email không đúng định dạng (VD: user@email.com)"),
     phone_number: z
       .string()
       .regex(

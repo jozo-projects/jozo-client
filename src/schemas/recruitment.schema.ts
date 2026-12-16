@@ -70,4 +70,5 @@ export const recruitmentSchema = z
     },
   );
 
-export type RecruitmentFormData = z.infer<typeof recruitmentSchema>;
+export type RecruitmentFormValues = z.input<typeof recruitmentSchema>;
+export type RecruitmentFormData = z.output<typeof recruitmentSchema>;

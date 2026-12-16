@@ -9,7 +9,7 @@ export const bookingSchema = z.object({
       "Số điện thoại không đúng định dạng Việt Nam (VD: 0912345678)"
     ),
   roomType: z.enum(["Small", "Medium", "Large", "Dorm", "board_game"], {
-    errorMap: () => ({ message: "Vui lòng chọn loại phòng hợp lệ" }),
+    error: "Vui lòng chọn loại phòng hợp lệ",
   }),
   startTime: z.string().min(1, "Vui lòng chọn thời gian bắt đầu"),
   endTime: z.string().min(1, "Vui lòng chọn thời gian kết thúc"),
@@ -18,7 +18,7 @@ export const bookingSchema = z.object({
     .min(1, "Vui lòng chọn dịch vụ")
     .pipe(
       z.enum(["nintendo-switch", "music-box", "music-box-and-nintendo-switch", "board-game"], {
-        errorMap: () => ({ message: "Vui lòng chọn dịch vụ" }),
+        error: "Vui lòng chọn dịch vụ",
       }),
     ),
   note: z.string().optional(),

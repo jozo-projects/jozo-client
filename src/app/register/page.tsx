@@ -80,7 +80,7 @@ export default function RegisterForm() {
     <FormCard className="mx-auto w-full max-w-md">
       <h1 className="page-title mb-6 text-center">Đăng ký thành viên</h1>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <Input
           label="Họ và tên"
           required
@@ -147,7 +147,6 @@ export default function RegisterForm() {
         <Button
           type="submit"
           className="w-full animate-buttonheartbeat"
-          onClick={handleSubmit(onSubmit)}
         >
           Đăng ký
         </Button>

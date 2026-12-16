@@ -11,6 +11,7 @@ import { RecruitmentSuccessModal } from "@/components/recruitment-success-modal"
 import { toast } from "@/hooks/use-toast";
 import {
   type RecruitmentFormData,
+  type RecruitmentFormValues,
   recruitmentSchema,
 } from "@/schemas/recruitment.schema";
 import { GENDERS, POSITIONS, WORK_SHIFTS } from "@/lib/recruitment-utils";
@@ -69,7 +70,7 @@ export function RecruitmentForm() {
     watch,
     trigger,
     formState: { errors },
-  } = useForm<RecruitmentFormData>({
+  } = useForm<RecruitmentFormValues, unknown, RecruitmentFormData>({
     resolver: zodResolver(recruitmentSchema),
     defaultValues: {
       fullName: "",
