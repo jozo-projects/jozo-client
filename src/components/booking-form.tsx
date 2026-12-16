@@ -23,6 +23,7 @@ import { vi } from "date-fns/locale";
 import { Phone, User, ArrowLeft } from "lucide-react";
 
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -1104,6 +1105,15 @@ export default function BookingForm({
               </div>
             </div>
           )}
+
+        <nav aria-label="Chính sách đặt box" className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          <Link href="/chinh-sach/dat-box-doi-huy" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">
+            Xem chính sách đặt & huỷ box <span className="sr-only">(mở trong tab mới)</span>
+          </Link>
+          <Link href="/chinh-sach/bao-ve-du-lieu" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">
+            Bảo vệ dữ liệu cá nhân <span className="sr-only">(mở trong tab mới)</span>
+          </Link>
+        </nav>
 
         {isTetDay1Off(selectedDate) ? (
           <div className="mt-6 w-full rounded-xl border border-primary/30 bg-accent/45 py-3 text-center text-sm font-medium text-foreground">

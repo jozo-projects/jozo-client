@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, MapPin } from "lucide-react";
+import { sitePolicies } from "@/data/site-policies";
 
 const navigation = [
   { name: "Giới thiệu", href: "/gioi-thieu" },
@@ -34,6 +35,15 @@ export default function TwoColumnFooter() {
           </ul></nav>
           <div className="flex gap-5">{socialLinks.map((item) => <a key={item.name} href={item.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1 transition-colors hover:text-[#fa8992] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{item.name}<ArrowUpRight size={14} aria-hidden="true" /></a>)}</div>
         </div>
+        <nav aria-label="Chính sách Jozo" className="mt-4 border-t border-white/10 pt-4 text-sm">
+          <Link href="/chinh-sach" className="inline-flex min-h-10 items-center font-semibold text-[#fa8992] underline-offset-4 hover:underline">Chính sách</Link>
+          <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[#c9b4b5]">
+            {sitePolicies.map((policy) => (
+              <li key={policy.slug}><Link href={`/chinh-sach/${policy.slug}`} className="inline-flex min-h-11 items-center hover:text-[#fa8992] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{policy.title}</Link></li>
+            ))}
+            <li><Link href="/membership" className="inline-flex min-h-11 items-center hover:text-[#fa8992] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Chính sách thành viên</Link></li>
+          </ul>
+        </nav>
         <p className="mt-3 text-xs text-[#c9b4b5]">© {new Date().getFullYear()} JOZO.</p>
       </div>
     </footer>

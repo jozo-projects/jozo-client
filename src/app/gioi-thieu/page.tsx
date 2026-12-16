@@ -5,6 +5,7 @@ import {
   jozoServicesSeoDescription,
 } from "@/data/services";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 
 export const metadata: Metadata = {
   title:
@@ -27,14 +28,16 @@ export const metadata: Metadata = {
   },
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   const jsonLd = buildJozoServicesJsonLd();
 
   return (
     <>
       <script
+        nonce={nonce}
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <div className="mx-auto w-full max-w-5xl">
         <AboutServicesPage />

@@ -68,6 +68,9 @@ export const metadata: Metadata = {
   },
 };
 
+// A per-request CSP nonce must never be paired with prerendered HTML.
+export const dynamic = "force-dynamic";
+
 export default function RootLayout({
   children,
 }: Readonly<{
