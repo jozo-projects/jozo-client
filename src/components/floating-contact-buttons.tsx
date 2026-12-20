@@ -34,7 +34,7 @@ const buttonBaseClass =
   "glass-control flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-foreground transition hover:-translate-y-0.5 hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 const FloatingContactButtons = () => {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const mounted = useSyncExternalStore(
     () => () => {},
     () => true,

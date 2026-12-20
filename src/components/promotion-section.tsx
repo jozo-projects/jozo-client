@@ -1,43 +1,37 @@
-import Typography from "./ui/typography";
-import PromotionCard from "./promotion-card";
-import MobileSnapSlider from "./mobile-snap-slider";
-import { Promotion } from "@/types/promotion";
+import Link from "next/link";
+import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
+import type { Promotion } from "@/types/promotion";
+import styles from "./home-experience.module.css";
 
-type PromotionSectionProps = {
-  promotions: Promotion[];
-};
-
-// Section hiển thị khuyến mãi với box riêng, ít icon
 export default function PromotionSection({
   promotions,
-}: PromotionSectionProps) {
+}: {
+  promotions: Promotion[];
+}) {
   if (!promotions.length) return null;
-
   return (
-    <section className="glass-surface rounded-2xl p-5 sm:p-6 md:p-8">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-6">
-        <div>
-          <Typography
-            as="h2"
-            variant="bold"
-            className="section-title mb-1 sm:mb-2"
-          >
-            Khuyến mãi hot
-          </Typography>
-        </div>
-        <div className="px-3 py-1 text-sm font-semibold text-primary bg-accent border border-border rounded-full">
-          Ưu đãi
-        </div>
-      </div>
-
-      <MobileSnapSlider
-        desktopClassName="gap-6 sm:grid-cols-2 lg:grid-cols-3"
-        slideClassName="w-[82%] max-w-[300px]"
-      >
-        {promotions.map((promotion) => (
-          <PromotionCard key={promotion.id} promotion={promotion} />
+    <section id="uu-dai">
+      <h2>
+        Ưu đãi <em>tại Jozo</em>
+      </h2>
+      <div className={styles.offers}>
+        {promotions.map(({ slug, id, title, image }) => (
+          <Link key={id} href={`/promotions/${slug}`}>
+            <Image
+              src={image}
+              alt=""
+              width={640}
+              height={640}
+              sizes="(max-width:640px) 90vw, 280px"
+            />
+            <span>
+              {title}
+              <ArrowUpRight aria-hidden />
+            </span>
+          </Link>
         ))}
-      </MobileSnapSlider>
+      </div>
     </section>
   );
 }

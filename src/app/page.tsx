@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { HomeHero, HomeStory } from "@/components/home-experience";
 import HomeRoomSection from "@/components/home-room-section";
+import HomeMotion from "@/components/home-motion";
+import styles from "@/components/home-experience.module.css";
 import PromotionSection from "@/components/promotion-section";
 import FloatingContactButtons from "@/components/floating-contact-buttons";
 import { promotions } from "@/data/promotions";
@@ -57,16 +59,24 @@ function RoomSectionSkeleton() {
 }
 
 export default function Home() {
+  const now = Date.now();
+  const offers = promotions.filter(({ slug, postedAt }) => {
+    if (now < Date.parse(postedAt)) return false;
+    if (slug === "uu-dai-cuoi-nam-thang-12") {
+      return now >= Date.parse("2026-12-03T00:00:00+07:00") && now < Date.parse("2027-01-01T00:00:00+07:00");
+    }
+    return slug !== "giam-20-gio-hat-nintendo" && slug !== "jozo-comeback-tang-2-gio";
+  });
   return (
     <>
-      <div className="w-full">
-        <HomeHero />
+      <HomeMotion className={styles.journey}>
+        <HomeHero offers={offers} />
         <Suspense fallback={<RoomSectionSkeleton />}>
           <HomeRoomSection />
         </Suspense>
         <HomeStory />
-        {promotions.length > 0 && <div className="py-10 sm:py-14"><PromotionSection promotions={promotions} /></div>}
-      </div>
+        {offers.length > 0 && <PromotionSection promotions={offers} />}
+      </HomeMotion>
       <FloatingContactButtons />
     </>
   );

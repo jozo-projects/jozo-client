@@ -26,7 +26,7 @@ export default function RoomImageCarousel({
   // Nếu không có hình ảnh, sử dụng hình mặc định
   const imageSlug = fallbackImageKey ?? roomType;
   const displayImages =
-    images && images.length > 0 ? images : [`/images/room-${imageSlug}.jpg`];
+    images && images.length > 0 ? images : [imageSlug === "board_game" ? "/images/home/board-game.jpg" : `/images/room-${imageSlug}.jpg`];
 
   const nextImage = (e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -107,7 +107,7 @@ export default function RoomImageCarousel({
   return (
     <div
       ref={containerRef}
-      className="aspect-video relative group cursor-grab active:cursor-grabbing select-none"
+      className="aspect-[5/4] relative group overflow-hidden rounded-2xl cursor-grab active:cursor-grabbing select-none"
       onClick={(e) => e.stopPropagation()}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
@@ -120,10 +120,7 @@ export default function RoomImageCarousel({
         setTouchEnd(null);
       }}
     >
-      {/* Room Type Badge */}
-      <div className="absolute top-0 right-0 bg-primary text-primary-foreground px-3 py-1 z-20 rounded-bl-lg font-bold">
-        {roomType}
-      </div>
+
 
       {/* Main Image */}
       <Image

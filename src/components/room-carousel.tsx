@@ -57,10 +57,10 @@ export default function RoomCarousel({ children }: { children: ReactNode }) {
       onTouchStart={() => { interacting.current = true; }}
       onTouchEnd={() => { interacting.current = false; pauseUntil.current = Date.now() + 10000; }}
       onTouchCancel={() => { interacting.current = false; pauseUntil.current = Date.now() + 10000; }}>
-      <div className="relative md:px-6">
+      <div className="relative md:px-6 lg:px-0">
       <div ref={trackRef} tabIndex={0} aria-label="Vuốt ngang để xem các loại phòng" className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 scrollbar-hide focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
         {items.map((item, index) => (
-          <div key={index} className={items.length === 1 ? "w-full max-w-[360px] mx-auto shrink-0 snap-start" : "w-[84%] max-w-[360px] shrink-0 snap-start sm:w-[46%] lg:w-[31%]"}>
+          <div key={index} className={items.length === 1 ? "w-full max-w-[360px] mx-auto shrink-0 snap-start" : "w-[84%] max-w-[360px] shrink-0 snap-start sm:w-[46%] lg:w-[calc(25%_-_12px)] lg:grow"}>
             {item}
           </div>
         ))}

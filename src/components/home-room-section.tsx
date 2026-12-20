@@ -43,7 +43,8 @@ export default async function HomeRoomSection() {
       id="booking"
       className="scroll-mt-24 py-8 sm:scroll-mt-32 sm:py-12"
     >
-      <div className="max-w-6xl mx-auto">
+      <div className="mx-auto">
+        <h2>Chọn <em>không gian</em></h2>
         <RoomCarousel>
           {displayRooms.map((room: RoomType, index) => {
             const minPrice = getMinPriceForRoomType(room.type, prices);
