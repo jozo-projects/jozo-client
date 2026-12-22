@@ -9,6 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { createPortal } from "react-dom";
+import BookingAssistant from "./booking-assistant";
 import {
   useCallback,
   useState,
@@ -35,6 +36,8 @@ const buttonBaseClass =
 
 const FloatingContactButtons = () => {
   const [open, setOpen] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  const assistantEnabled = process.env.NEXT_PUBLIC_BOOKING_ASSISTANT_ENABLED === "true";
   const mounted = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -66,6 +69,7 @@ const FloatingContactButtons = () => {
           open ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"
         }`}
       >
+        {assistantEnabled && open && <button type="button" className={buttonBaseClass} onClick={() => { setAssistantOpen(true); setOpen(false); }}><MessageCircleMore className="h-5 w-5 text-primary" />Trợ lý Jozo</button>}
         {contacts.map(({ label, href, icon: Icon, onClick }) =>
           href ? (
             <a
@@ -104,7 +108,7 @@ const FloatingContactButtons = () => {
   );
 
   if (!mounted) return null;
-  return createPortal(floatingContent, document.body);
+  return createPortal(<>{floatingContent}{assistantEnabled && <BookingAssistant open={assistantOpen} onClose={() => setAssistantOpen(false)} />}</>, document.body);
 };
 
 export default FloatingContactButtons;

@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      ...(process.env.NEXT_PUBLIC_BOOKING_ASSISTANT_ENABLED === "true"
+        ? [{ source: "/", headers: [{ key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" }] }]
+        : []),
       ...(process.env.NODE_ENV === "production"
         ? [
             {

@@ -36,3 +36,18 @@ test('HSTS is production-only and restricted to verified public hosts without su
   assert.equal(hsts.headers.find(header => header.key === 'Strict-Transport-Security').value, 'max-age=86400');
   assert.equal((await rules('development')).some(rule => rule.headers.some(header => header.key === 'Strict-Transport-Security')), false);
 });
+
+test('assistant mic permission is opt-in and home-only', async () => {
+  const original = process.env.NEXT_PUBLIC_BOOKING_ASSISTANT_ENABLED;
+  try {
+    delete process.env.NEXT_PUBLIC_BOOKING_ASSISTANT_ENABLED;
+    assert.equal((await rules('production')).some(rule => rule.source === '/'), false);
+    process.env.NEXT_PUBLIC_BOOKING_ASSISTANT_ENABLED = 'true';
+    const enabledRules = await rules('production');
+    assert.equal(enabledRules.find(rule => rule.source === '/:path*' && !rule.has).headers.find(header => header.key === 'Permissions-Policy').value, 'camera=(), microphone=(), geolocation=()');
+    assert.deepEqual(enabledRules.find(rule => rule.source === '/').headers, [{ key: 'Permissions-Policy', value: 'camera=(), microphone=(self), geolocation=()' }]);
+  } finally {
+    if (original === undefined) delete process.env.NEXT_PUBLIC_BOOKING_ASSISTANT_ENABLED;
+    else process.env.NEXT_PUBLIC_BOOKING_ASSISTANT_ENABLED = original;
+  }
+});
