@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { canUseBookingAssistant } from "./src/lib/booking-assistant-config.mjs";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -16,6 +17,9 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      ...(canUseBookingAssistant(process.env.NEXT_PUBLIC_BOOKING_ASSISTANT_ENABLED)
+        ? [{ source: "/", headers: [{ key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" }] }]
+        : []),
       ...(process.env.NODE_ENV === "production"
         ? [
             {

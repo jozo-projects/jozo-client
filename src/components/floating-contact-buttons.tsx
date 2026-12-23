@@ -9,6 +9,8 @@ import {
   X,
 } from "lucide-react";
 import { createPortal } from "react-dom";
+import BookingAssistant from "./booking-assistant";
+import { canUseBookingAssistant } from "@/lib/booking-assistant-config.mjs";
 import {
   useCallback,
   useState,
@@ -35,6 +37,8 @@ const buttonBaseClass =
 
 const FloatingContactButtons = () => {
   const [open, setOpen] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  const assistantEnabled = canUseBookingAssistant(process.env.NEXT_PUBLIC_BOOKING_ASSISTANT_ENABLED);
   const mounted = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -66,6 +70,20 @@ const FloatingContactButtons = () => {
           open ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"
         }`}
       >
+        {open && (
+          <button
+            type="button"
+            disabled={!assistantEnabled}
+            aria-label={assistantEnabled ? "Trợ lý Jozo Beta" : "Trợ lý Jozo Beta – đang hoàn thiện"}
+            title={assistantEnabled ? "Trợ lý Jozo Beta" : "Tính năng đang hoàn thiện"}
+            className={buttonBaseClass + " disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:bg-transparent"}
+            onClick={assistantEnabled ? () => { setAssistantOpen(true); setOpen(false); } : undefined}
+          >
+            <MessageCircleMore className="h-5 w-5 text-primary" />
+            <span>Trợ lý Jozo</span>
+            <span className="rounded-full border border-current px-1.5 py-0.5 text-[10px] font-bold uppercase">Beta</span>
+          </button>
+        )}
         {contacts.map(({ label, href, icon: Icon, onClick }) =>
           href ? (
             <a
@@ -104,7 +122,7 @@ const FloatingContactButtons = () => {
   );
 
   if (!mounted) return null;
-  return createPortal(floatingContent, document.body);
+  return createPortal(<>{floatingContent}{assistantEnabled && <BookingAssistant open={assistantOpen} onClose={() => setAssistantOpen(false)} />}</>, document.body);
 };
 
 export default FloatingContactButtons;
