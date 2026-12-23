@@ -72,7 +72,7 @@ const ROOM_TYPE_LABELS: Record<RoomType, string> = {
 const generateTimeSlots = (
   startHour: number,
   endHour: number,
-  intervalMinutes: number = 30,
+  intervalMinutes: number = 15,
 ): string[] => {
   const times: string[] = [];
 
@@ -91,7 +91,7 @@ const generateTimeSlots = (
 };
 
 // Generate all time slots from 09:00 đến 23:00 (slot cuối cùng là 23:00)
-const ALL_START_TIMES = generateTimeSlots(9, 23, 30).filter((time) => {
+const ALL_START_TIMES = generateTimeSlots(9, 23, 15).filter((time) => {
   const [hour, minute] = time.split(":").map(Number);
   return hour < 23 || (hour === 23 && minute === 0);
 });
@@ -168,8 +168,8 @@ const getAvailableStartTimes = (selectedDate: Date): string[] => {
 
   const currentHour = now.getHours();
   const currentMinute = now.getMinutes();
-  const currentTimeInMinutes = currentHour * 60 + currentMinute;
-  const minTimeInMinutes = currentTimeInMinutes + 30;
+  const currentTimeInMinutes = currentHour * 60 + currentMinute + (now.getSeconds() > 0 || now.getMilliseconds() > 0 ? 1 : 0);
+  const minTimeInMinutes = currentTimeInMinutes + 15;
 
   return baseTimes.filter((time) => {
     const [hour, minute] = time.split(":").map(Number);
