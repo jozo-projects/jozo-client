@@ -10,6 +10,9 @@ export interface RecruitmentFormData {
   otherStatus?: string;
   position: Position[];
   workShifts: WorkShift[];
+  /** Optional for older applications. */
+  tetAvailability?: "yes" | "no";
+  workDuration?: "until_tet" | "long_term";
   /** Ghi chú từ ứng viên (optional; để trống là "") */
   note?: string;
 }

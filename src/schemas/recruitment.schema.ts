@@ -47,8 +47,14 @@ export const recruitmentSchema = z
     otherStatus: z.string().optional(),
     position: z.array(z.string()).min(1, "Vui lòng chọn ít nhất một vị trí."),
     workShifts: z
-      .array(z.string())
+      .array(z.enum(["shift_9_14", "shift_14_19", "shift_19_1"]))
       .min(1, "Vui lòng chọn ít nhất một ca làm việc."),
+    tetAvailability: z.enum(["", "yes", "no"]).refine((value) => value !== "", {
+      message: "Vui lòng chọn khả năng làm việc dịp Tết.",
+    }),
+    workDuration: z.enum(["", "until_tet", "long_term"]).refine((value) => value !== "", {
+      message: "Vui lòng chọn thời gian có thể làm việc.",
+    }),
     note: z.preprocess(
       (v) => (v === null || v === undefined ? "" : v),
       z.string().max(2000, "Ghi chú tối đa 2000 ký tự."),
@@ -72,3 +78,16 @@ export const recruitmentSchema = z
 
 export type RecruitmentFormValues = z.input<typeof recruitmentSchema>;
 export type RecruitmentFormData = z.output<typeof recruitmentSchema>;
+
+// Keep the current Admin application detail useful without requiring a separate deployment.
+export function buildRecruitmentNote(data: RecruitmentFormData): string {
+  const tet = data.tetAvailability === "yes" ? "Có thể làm Tết" : "Không thể làm Tết";
+  const duration = data.workDuration === "long_term"
+    ? "Làm lâu dài (trên 5 tháng)"
+    : "Làm từ bây giờ đến hết Tết";
+  return [
+    `Dịp Tết: ${tet}`,
+    `Thời gian làm việc: ${duration}`,
+    data.note.trim(),
+  ].filter(Boolean).join("\n");
+}

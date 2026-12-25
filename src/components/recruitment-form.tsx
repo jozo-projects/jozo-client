@@ -82,7 +82,9 @@ export function RecruitmentForm() {
       currentStatus: "",
       otherStatus: "",
       position: [],
-      workShifts: ["shift_19_1"],
+      workShifts: [],
+      tetAvailability: "",
+      workDuration: "",
       note: "",
     },
   });
@@ -160,7 +162,9 @@ export function RecruitmentForm() {
       setValue("currentStatus", "");
       setValue("otherStatus", "");
       setValue("position", []);
-      setValue("workShifts", ["shift_19_1"]);
+      setValue("workShifts", []);
+      setValue("tetAvailability", "");
+      setValue("workDuration", "");
       setValue("note", "");
     } catch (e) {
       toast({
@@ -367,18 +371,15 @@ export function RecruitmentForm() {
             <Label className="mb-2 block text-foreground">
               Ca làm có thể nhận <span className="text-red-600">*</span>{" "}
               <span className="font-normal text-primary/65">
-                (Hiện tại chỉ còn tuyển ca 3)
+                (Hiện đang tuyển cả 3 ca)
               </span>
             </Label>
             <div className="space-y-2">
               {workShiftKeys.map((key) => {
-                const isDisabled =
-                  key === "shift_9_14" || key === "shift_14_19";
                 return (
                   <div key={key} className="flex items-center gap-2">
                     <Checkbox
                       id={`shift-${key}`}
-                      disabled={isDisabled}
                       checked={selectedShifts.includes(key)}
                       onCheckedChange={() =>
                         toggleInArray("workShifts", key, selectedShifts)
@@ -386,11 +387,7 @@ export function RecruitmentForm() {
                     />
                     <Label
                       htmlFor={`shift-${key}`}
-                      className={
-                        isDisabled
-                          ? "cursor-not-allowed font-normal text-foreground/40"
-                          : "cursor-pointer font-normal text-foreground/80"
-                      }
+                      className="cursor-pointer font-normal text-foreground/80"
                     >
                       {WORK_SHIFTS[key]}
                     </Label>
@@ -400,7 +397,6 @@ export function RecruitmentForm() {
               <div className="flex items-center gap-2">
                 <Checkbox
                   id="shift-all-three"
-                  disabled
                   checked={allWorkShiftsSelected}
                   onCheckedChange={(checked) => {
                     if (checked === true) {
@@ -422,7 +418,7 @@ export function RecruitmentForm() {
                 />
                 <Label
                   htmlFor="shift-all-three"
-                  className="cursor-not-allowed font-normal text-primary/40"
+                  className="cursor-pointer font-normal text-foreground/80"
                 >
                   Cả 3 ca
                 </Label>
@@ -432,6 +428,64 @@ export function RecruitmentForm() {
               <p className="mt-1 text-sm text-red-600">
                 {errors.workShifts.message}
               </p>
+            ) : null}
+          </div>
+
+          <div className="md:col-span-2">
+            <Label id="tet-availability-label" className="mb-2 block text-foreground">
+              Bạn có thể làm việc dịp Tết Nguyên đán không? <span className="text-red-600">*</span>
+            </Label>
+            <RadioGroup
+              aria-labelledby="tet-availability-label"
+              value={watch("tetAvailability")}
+              onValueChange={(value) =>
+                setValue("tetAvailability", value as "yes" | "no", { shouldValidate: true })
+              }
+              className="flex flex-wrap gap-4"
+            >
+              {([
+                { value: "yes", label: "Có thể làm Tết" },
+                { value: "no", label: "Không thể làm Tết" },
+              ] as const).map((opt) => (
+                <div key={opt.value} className="flex items-center gap-2">
+                  <RadioGroupItem value={opt.value} id={`tet-${opt.value}`} />
+                  <Label htmlFor={`tet-${opt.value}`} className="cursor-pointer font-normal text-foreground/80">
+                    {opt.label}
+                  </Label>
+                </div>
+              ))}
+            </RadioGroup>
+            {errors.tetAvailability?.message ? (
+              <p className="mt-1 text-sm text-red-600">{errors.tetAvailability.message}</p>
+            ) : null}
+          </div>
+
+          <div className="md:col-span-2">
+            <Label id="work-duration-label" className="mb-2 block text-foreground">
+              Thời gian có thể làm việc <span className="text-red-600">*</span>
+            </Label>
+            <RadioGroup
+              aria-labelledby="work-duration-label"
+              value={watch("workDuration")}
+              onValueChange={(value) =>
+                setValue("workDuration", value as "until_tet" | "long_term", { shouldValidate: true })
+              }
+              className="flex flex-col gap-2"
+            >
+              {([
+                { value: "until_tet", label: "Làm từ bây giờ đến hết Tết" },
+                { value: "long_term", label: "Làm lâu dài (trên 5 tháng)" },
+              ] as const).map((opt) => (
+                <div key={opt.value} className="flex items-center gap-2">
+                  <RadioGroupItem value={opt.value} id={`duration-${opt.value}`} />
+                  <Label htmlFor={`duration-${opt.value}`} className="cursor-pointer font-normal text-foreground/80">
+                    {opt.label}
+                  </Label>
+                </div>
+              ))}
+            </RadioGroup>
+            {errors.workDuration?.message ? (
+              <p className="mt-1 text-sm text-red-600">{errors.workDuration.message}</p>
             ) : null}
           </div>
 
