@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import clientPromise from "@/lib/mongodb";
-import { recruitmentSchema } from "@/schemas/recruitment.schema";
+import { recruitmentSchema, buildRecruitmentNote } from "@/schemas/recruitment.schema";
 
 export async function POST(request: NextRequest) {
   try {
@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
     const applicationData = {
       ...validatedData,
       birthDate, // Store as Date in database
-      note: validatedData.note.trim(),
+      note: buildRecruitmentNote(validatedData),
       submittedAt: new Date(),
       status: "pending", // pending, reviewed, contacted, hired, rejected
     };
