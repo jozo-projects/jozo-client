@@ -13,8 +13,13 @@ import {
   type RecruitmentFormData,
   type RecruitmentFormValues,
   recruitmentSchema,
+  RECRUITMENT_OPENINGS,
+  MIN_AGE,
+  MAX_AGE,
+  getAvailableRecruitmentShifts,
+  retainAvailableRecruitmentShifts,
 } from "@/schemas/recruitment.schema";
-import { GENDERS, POSITIONS, WORK_SHIFTS } from "@/lib/recruitment-utils";
+import { GENDERS, WORK_SHIFTS } from "@/lib/recruitment-utils";
 import type {
   CurrentStatus,
   Gender,
@@ -102,20 +107,29 @@ export function RecruitmentForm() {
   const currentStatus = watch("currentStatus");
   const selectedPositions = watch("position") ?? [];
   const selectedShifts = watch("workShifts") ?? [];
-  const workShiftKeys = Object.keys(WORK_SHIFTS) as WorkShift[];
+  const workShiftKeys = getAvailableRecruitmentShifts(selectedPositions);
   const allWorkShiftsSelected =
     workShiftKeys.length > 0 &&
-    workShiftKeys.every((k) => selectedShifts.includes(k));
+    workShiftKeys.every((key) => selectedShifts.includes(key));
 
-  const toggleInArray = (
-    field: "position" | "workShifts",
-    value: string,
-    current: string[],
-  ) => {
-    const next = current.includes(value)
-      ? current.filter((v) => v !== value)
-      : [...current, value];
-    setValue(field, next, { shouldValidate: true });
+  const togglePosition = (positions: readonly Position[]) => {
+    const next = positions.every((position) => selectedPositions.includes(position))
+      ? selectedPositions.filter((position) => !positions.includes(position))
+      : [...new Set([...selectedPositions, ...positions])];
+    setValue("position", next, { shouldDirty: true });
+    setValue(
+      "workShifts",
+      retainAvailableRecruitmentShifts(next, selectedShifts),
+      { shouldDirty: true },
+    );
+    void trigger(["position", "workShifts"]);
+  };
+
+  const toggleShift = (shift: WorkShift) => {
+    const next = selectedShifts.includes(shift)
+      ? selectedShifts.filter((value) => value !== shift)
+      : [...selectedShifts, shift];
+    setValue("workShifts", next, { shouldValidate: true, shouldDirty: true });
   };
 
   const onSubmit = async (data: RecruitmentFormData) => {
@@ -223,7 +237,7 @@ export function RecruitmentForm() {
                       void trigger("birthDate");
                     }}
                     error={errors.birthDate?.message}
-                    label="Ngày sinh"
+                    label={`Ngày sinh (${MIN_AGE}–${MAX_AGE} tuổi)`}
                     required
                   />
                 ) : (
@@ -342,21 +356,25 @@ export function RecruitmentForm() {
               chọn nhiều vị trí)
             </Label>
             <div className="space-y-2">
-              {(Object.keys(POSITIONS) as Position[]).map((key) => (
-                <div key={key} className="flex items-center gap-2">
-                  <Checkbox
-                    id={`pos-${key}`}
-                    checked={selectedPositions.includes(key)}
-                    onCheckedChange={() =>
-                      toggleInArray("position", key, selectedPositions)
-                    }
-                  />
-                  <Label
-                    htmlFor={`pos-${key}`}
-                    className="cursor-pointer font-normal text-foreground/80"
-                  >
-                    {POSITIONS[key]}
-                  </Label>
+              {RECRUITMENT_OPENINGS.map((opening) => (
+                <div key={opening.id} className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id={`pos-${opening.id}`}
+                      checked={opening.positions.every((position) => selectedPositions.includes(position))}
+                      onCheckedChange={() => togglePosition(opening.positions)}
+                      aria-describedby={`pos-${opening.id}-helper`}
+                    />
+                    <Label
+                      htmlFor={`pos-${opening.id}`}
+                      className="cursor-pointer font-normal text-foreground/80"
+                    >
+                      {opening.label}
+                    </Label>
+                  </div>
+                  <p id={`pos-${opening.id}-helper`} className="pl-6 text-sm text-primary/65">
+                    {opening.helper}
+                  </p>
                 </div>
               ))}
             </div>
@@ -369,61 +387,52 @@ export function RecruitmentForm() {
 
           <div className="md:col-span-2">
             <Label className="mb-2 block text-foreground">
-              Ca làm có thể nhận <span className="text-red-600">*</span>{" "}
-              <span className="font-normal text-primary/65">
-                (Hiện đang tuyển cả 3 ca)
-              </span>
+              Ca làm có thể nhận <span className="text-red-600">*</span>
             </Label>
-            <div className="space-y-2">
-              {workShiftKeys.map((key) => {
-                return (
+            {workShiftKeys.length === 0 ? (
+              <p className="text-sm text-primary/65">Vui lòng chọn vị trí để xem các ca đang tuyển.</p>
+            ) : (
+              <div className="space-y-2">
+                {workShiftKeys.map((key) => (
                   <div key={key} className="flex items-center gap-2">
                     <Checkbox
                       id={`shift-${key}`}
                       checked={selectedShifts.includes(key)}
-                      onCheckedChange={() =>
-                        toggleInArray("workShifts", key, selectedShifts)
-                      }
+                      onCheckedChange={() => toggleShift(key)}
                     />
                     <Label
                       htmlFor={`shift-${key}`}
                       className="cursor-pointer font-normal text-foreground/80"
                     >
                       {WORK_SHIFTS[key]}
+                      {selectedPositions.includes("cashier") && selectedPositions.some((position) => position !== "cashier") && key !== "shift_19_1"
+                        ? " (Phục vụ & giữ xe)"
+                        : ""}
                     </Label>
                   </div>
-                );
-              })}
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id="shift-all-three"
-                  checked={allWorkShiftsSelected}
-                  onCheckedChange={(checked) => {
-                    if (checked === true) {
-                      setValue(
-                        "workShifts",
-                        [...new Set([...selectedShifts, ...workShiftKeys])],
-                        { shouldValidate: true },
-                      );
-                    } else {
-                      setValue(
-                        "workShifts",
-                        selectedShifts.filter(
-                          (s) => !workShiftKeys.includes(s as WorkShift),
-                        ),
-                        { shouldValidate: true },
-                      );
-                    }
-                  }}
-                />
-                <Label
-                  htmlFor="shift-all-three"
-                  className="cursor-pointer font-normal text-foreground/80"
-                >
-                  Cả 3 ca
-                </Label>
+                ))}
+                {workShiftKeys.length > 1 && (
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id="shift-all-three"
+                      checked={allWorkShiftsSelected}
+                      onCheckedChange={(checked) => {
+                        setValue("workShifts", checked === true ? workShiftKeys : [], {
+                          shouldValidate: true,
+                          shouldDirty: true,
+                        });
+                      }}
+                    />
+                    <Label
+                      htmlFor="shift-all-three"
+                      className="cursor-pointer font-normal text-foreground/80"
+                    >
+                      Cả 3 ca
+                    </Label>
+                  </div>
+                )}
               </div>
-            </div>
+            )}
             {errors.workShifts?.message ? (
               <p className="mt-1 text-sm text-red-600">
                 {errors.workShifts.message}
@@ -520,7 +529,7 @@ export function RecruitmentForm() {
             aria-disabled={isSubmitting}
             size="lg"
           >
-            {isSubmitting ? "Đang gửi…" : "Gửi đơn ứng tuyển"}
+            {isSubmitting ? "Đang gửi…" : "Gửi thông tin"}
           </Button>
         </div>
       </form>

@@ -1,5 +1,6 @@
 import { RecruitmentForm } from "@/components/recruitment-form";
 import Link from "next/link";
+import { RECRUITMENT_OPENINGS, MIN_AGE, MAX_AGE } from "@/schemas/recruitment.schema";
 
 function Section({
   title,
@@ -45,7 +46,7 @@ export default function RecruitmentPage() {
           <Section title="Yêu cầu chung">
             <BulletList
               items={[
-                "Độ tuổi: 18–25.",
+                `Độ tuổi: ${MIN_AGE}–${MAX_AGE}.`,
                 "Trung thực, có trách nhiệm, chủ động trong công việc.",
                 "Giao tiếp lịch sự, thái độ tốt, nhiệt tình",
                 "Linh hoạt ca làm; ưu tiên ứng viên phối hợp tốt trong nhóm.",
@@ -57,6 +58,7 @@ export default function RecruitmentPage() {
           </Section>
 
           <Section title="Lễ tân">
+            <p className="body-copy mb-3 font-medium text-foreground">{RECRUITMENT_OPENINGS.find((opening) => opening.id === "cashier")?.helper}</p>
             <BulletList
               items={[
                 "Đón tiếp khách, tư vấn và báo giá",
@@ -68,7 +70,9 @@ export default function RecruitmentPage() {
             />
           </Section>
 
-          <Section title="Phục vụ">
+          <Section title="Phục vụ & giữ xe">
+            <p className="body-copy mb-3 font-medium text-foreground">{RECRUITMENT_OPENINGS.find((opening) => opening.id === "service")?.helper}</p>
+            <h4 className="mb-2 font-medium">Phục vụ</h4>
             <BulletList
               items={[
                 "Chuẩn bị thiết bị trước khi khách vào.",
@@ -80,9 +84,7 @@ export default function RecruitmentPage() {
                 "Chuẩn bị đồ uống/món ăn theo order của khách",
               ]}
             />
-          </Section>
-
-          <Section title="Giữ xe">
+            <h4 className="mb-2 mt-4 font-medium">Giữ xe</h4>
             <BulletList
               items={[
                 "Bảo đảm sự an toàn của xe khách.",
@@ -104,6 +106,7 @@ export default function RecruitmentPage() {
                 <span className="font-medium text-foreground">Lương thử việc:</span>{" "}
                 20.500 VNĐ/giờ (thời gian thử việc: 2 tuần)
               </li>
+              <li><span className="font-medium text-foreground">Lương dịp Tết:</span>{" "}x2</li>
             </ul>
           </Section>
         </div>
